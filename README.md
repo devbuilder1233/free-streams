@@ -57,7 +57,9 @@ Release build signing is read from environment variables `VELA_KEYSTORE`, `VELA_
 
 ## App update manifest
 
-Host a JSON file and point Vela at it in **Settings → App Updates → Update manifest URL** (or bake it in at build time with `-Pvela.updateManifestUrl=...`):
+The manifest is hosted in this repo at [`update/vela-update.json`](update/vela-update.json) and its raw URL is baked into every build via `vela.updateManifestUrl` in `gradle.properties`, so automatic updates work out of the box. Users can still override it in **Settings → App Updates → Update manifest URL**, or pass `-Pvela.updateManifestUrl=...` at build time.
+
+Manifest format:
 
 ```json
 {
@@ -72,6 +74,8 @@ Host a JSON file and point Vela at it in **Settings → App Updates → Update m
 ```
 
 When `versionCode` is higher than the installed build, Vela shows an update banner, downloads the APK to its cache, verifies the SHA-256, and launches the system installer via `FileProvider`. On Android 8+ the user may first need to allow "Install unknown apps" for Vela. Installation confirmation is always required by Android.
+
+To publish an update: bump `versionCode`/`versionName` in `app/build.gradle.kts`, build `:app:assembleRelease`, upload the new APK to a GitHub release, then update `versionCode`, `versionName`, `apkUrl`, `sha256` and `changelog` in `update/vela-update.json` and push to `main`.
 
 ## CloudStream extension notes
 

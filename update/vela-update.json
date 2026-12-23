@@ -1,0 +1,9 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "apkUrl": "https://github.com/arhamahmed4055-sketch/free-streams/releases/download/v1.0.0/vela-1.0.0.apk",
+  "sha256": "f524d41127a41f84015df0e568f36509cc95775bf0f16183110f9c6a07bb0ce8",
+  "changelog": "Vela 1.0.0 - CloudStream repo and extension support, offline downloads, subtitle downloading, automatic updates, and parental controls.",
+  "minSdk": 23,
+  "mandatory": false
+}
