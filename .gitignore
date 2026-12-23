@@ -11,6 +11,7 @@
 *.apk
 *.aab
 !dist/vela-debug.apk
+!dist/vela-1.0.0.apk
 .kotlin/
 /vela-release.jks
 /keystore.properties

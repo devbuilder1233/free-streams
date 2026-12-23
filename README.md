@@ -51,7 +51,7 @@ Build a debug APK:
 
 Output: `app/build/outputs/apk/debug/app-debug.apk` (package `com.vela.stream.debug`).
 
-A prebuilt debug APK is also committed at [`dist/vela-debug.apk`](dist/vela-debug.apk) for direct sideloading (enable "Install unknown apps" on the device). It is debug-signed — use a proper release signing setup below for distribution.
+A prebuilt debug APK is committed at [`dist/vela-debug.apk`](dist/vela-debug.apk) for direct sideloading (enable "Install unknown apps" on the device). A signed release build (`com.vela.stream`, version 1.0.0) is at [`dist/vela-1.0.0.apk`](dist/vela-1.0.0.apk) and attached to the GitHub release. Both are signed with the local keystore created for this release (`vela-release.jks`, not committed) — keep that keystore safe if you plan to ship updates, since Android only installs updates signed by the same key.
 
 Release build signing is read from environment variables `VELA_KEYSTORE`, `VELA_STORE_PASSWORD`, `VELA_KEY_ALIAS`, `VELA_KEY_PASSWORD` (or pass `-Pvela.updateManifestUrl=https://.../vela-update.json` to bake in a default update manifest URL).
 
