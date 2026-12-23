@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://arhamahmed4055-sketch.github.io/free-streams/sitemap.xml
+Sitemap: https://devbuilder1233.github.io/free-streams/sitemap.xml
