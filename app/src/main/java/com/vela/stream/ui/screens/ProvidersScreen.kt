@@ -103,7 +103,7 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
                 )
             }
             Text(
-                "Extensions are third-party CloudStream plugins. They run inside Vela and can access the network — only install extensions and add repositories you trust.",
+                "Extensions are third-party CloudStream plugins. They run inside Free Stream and can access the network — only install extensions and add repositories you trust.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
@@ -262,7 +262,7 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
                     ) { Text("Add") }
                 }
                 Text(
-                    "Paste a repo.json link or a cloudstreamrepo:// address. Only add repositories you trust — their extensions can run arbitrary code with Vela's network permissions.",
+                    "Paste a repo.json link or a cloudstreamrepo:// address. Only add repositories you trust — their extensions can run arbitrary code with Free Stream's network permissions.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp)

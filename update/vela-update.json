@@ -1,9 +1,9 @@
 {
   "versionCode": 1,
   "versionName": "1.0.0",
-  "apkUrl": "https://github.com/devbuilder1233/free-streams/releases/download/v1.0.0/vela-1.0.0.apk",
-  "sha256": "14a5b8bed9ae51c0b7faebfa8db5220476148c441801cde998dc85de8379cc59",
-  "changelog": "Vela 1.0.0 - CloudStream repo and extension support, offline downloads, subtitle downloading, automatic updates, and parental controls.",
+  "apkUrl": "https://github.com/devbuilder1233/free-streams/releases/download/v1.0.0/free-stream-1.0.0.apk",
+  "sha256": "29e58f633831f870ac0a1925c27507c535ca4b2460e03bba966c5f8599cb9ad0",
+  "changelog": "Free Stream 1.0.0 - CloudStream repo and extension support, offline downloads, subtitle downloading, automatic updates, and parental controls.",
   "minSdk": 23,
   "mandatory": false
 }

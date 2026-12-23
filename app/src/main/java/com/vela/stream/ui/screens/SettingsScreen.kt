@@ -252,7 +252,7 @@ fun SettingsScreen(vm: VelaViewModel, isTv: Boolean) {
         // ---- App updates ----
         SettingGroupTitle("App Updates")
         Text(
-            "Vela ${container.updates.currentVersionLabel()}",
+            "Free Stream ${container.updates.currentVersionLabel()}",
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
         )
@@ -347,7 +347,7 @@ fun SettingsScreen(vm: VelaViewModel, isTv: Boolean) {
             }
             is UpdateUiState.UpToDate -> {
                 Text(
-                    "Vela is up to date.",
+                    "Free Stream is up to date.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
@@ -369,8 +369,8 @@ fun SettingsScreen(vm: VelaViewModel, isTv: Boolean) {
         // ---- About ----
         SettingGroupTitle("About & Legal")
         Text(
-            "Vela ${BuildConfig.VERSION_NAME} — a CloudStream-compatible streaming client.\n\n" +
-                "Vela does not host or bundle any copyrighted media or third-party extension repositories. " +
+            "Free Stream ${BuildConfig.VERSION_NAME} — a CloudStream-compatible streaming client.\n\n" +
+                "Free Stream does not host or bundle any copyrighted media or third-party extension repositories. " +
                 "The built-in Internet Archive provider only indexes publicly available items from archive.org. " +
                 "Only the official CloudStream extensions repository is preconfigured; any repositories you add yourself are your own responsibility. " +
                 "Extensions are third-party code that run inside the app — only install extensions you trust.\n\n" +

@@ -169,7 +169,7 @@ private fun LockScreen(vm: VelaViewModel) {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Vela", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("Free Stream", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
             Text(
                 "Locked by parental controls",
@@ -180,7 +180,7 @@ private fun LockScreen(vm: VelaViewModel) {
     }
     PinDialog(
         title = "Enter parental PIN",
-        subtitle = "Vela is locked. Enter your PIN to continue.",
+        subtitle = "Free Stream is locked. Enter your PIN to continue.",
         onDismiss = { },
         onSubmit = { pin ->
             if (container.parental.verifyPin(pin)) {
@@ -263,7 +263,7 @@ private fun MainScaffold(vm: VelaViewModel, isTv: Boolean, updateState: UpdateUi
             Row(Modifier.fillMaxSize().padding(padding)) {
                 NavigationRail {
                     Text(
-                        "Vela",
+                        "Free Stream",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -336,7 +336,7 @@ private fun UpdateBanner(
             when (state) {
                 is UpdateUiState.Available -> {
                     val version = state.manifest.versionName.ifBlank { state.manifest.versionCode.toString() }
-                    Text("Vela $version is available", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("Free Stream $version is available", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     if (state.manifest.changelog.isNotBlank()) {
                         Text(
                             state.manifest.changelog,

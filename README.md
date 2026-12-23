@@ -1,8 +1,8 @@
 # Free Stream (Vela)
 
-Free Stream — the website name for **Vela** — is an Android streaming client that is compatible with **CloudStream repositories and `.cs3` extensions**, built with Jetpack Compose and Material 3. It runs on phones, Android TV, Fire TV, and AOSP TV boxes such as the X96Q.
+**Free Stream** (previously Vela) is an Android streaming client that is compatible with **CloudStream repositories and `.cs3` extensions**, built with Jetpack Compose and Material 3. It runs on phones, Android TV, Fire TV, and AOSP TV boxes such as the X96Q.
 
-**Website:** https://devbuilder1233.github.io/free-streams/ — **Download:** [release APK](https://github.com/devbuilder1233/free-streams/releases/download/v1.0.0/vela-1.0.0.apk)
+**Website:** https://devbuilder1233.github.io/free-streams/ — **Download:** [release APK](https://github.com/devbuilder1233/free-streams/releases/download/v1.0.0/free-stream-1.0.0.apk)
 
 ## Features
 
@@ -33,7 +33,7 @@ Free Stream — the website name for **Vela** — is an Android streaming client
 
 ## Legal notice
 
-Vela does **not** host, bundle, or link to any copyrighted content or piracy repositories. The only bundled provider indexes publicly available items on archive.org. Only the official CloudStream extensions repository is preconfigured; extensions and repositories you add yourself are your own responsibility, and extensions run third-party code with Vela's network access — only install what you trust. Vela does not bypass DRM. Because the app links the open-source CloudStream library, it is distributed under **GPL-3.0**.
+Free Stream does **not** host, bundle, or link to any copyrighted content or piracy repositories. The only bundled provider indexes publicly available items on archive.org. Only the official CloudStream extensions repository is preconfigured; extensions and repositories you add yourself are your own responsibility, and extensions run third-party code with Free Stream's network access — only install what you trust. Free Stream does not bypass DRM. Because the app links the open-source CloudStream library, it is distributed under **GPL-3.0**.
 
 ## Building
 
@@ -53,7 +53,7 @@ Build a debug APK:
 
 Output: `app/build/outputs/apk/debug/app-debug.apk` (package `com.vela.stream.debug`).
 
-A prebuilt debug APK is committed at [`dist/vela-debug.apk`](dist/vela-debug.apk) for direct sideloading (enable "Install unknown apps" on the device). A signed release build (`com.vela.stream`, version 1.0.0) is at [`dist/vela-1.0.0.apk`](dist/vela-1.0.0.apk) and attached to the GitHub release. Both are signed with the local keystore created for this release (`vela-release.jks`, not committed) — keep that keystore safe if you plan to ship updates, since Android only installs updates signed by the same key.
+A prebuilt debug APK is committed at [`dist/vela-debug.apk`](dist/vela-debug.apk) for direct sideloading (enable "Install unknown apps" on the device). A signed release build (`com.vela.stream`, version 1.0.0) is at [`dist/free-stream-1.0.0.apk`](dist/free-stream-1.0.0.apk) and attached to the GitHub release. Both are signed with the local keystore created for this release (`vela-release.jks`, not committed) — keep that keystore safe if you plan to ship updates, since Android only installs updates signed by the same key.
 
 Release build signing is read from environment variables `VELA_KEYSTORE`, `VELA_STORE_PASSWORD`, `VELA_KEY_ALIAS`, `VELA_KEY_PASSWORD` (or pass `-Pvela.updateManifestUrl=https://.../vela-update.json` to bake in a default update manifest URL).
 
@@ -75,7 +75,7 @@ Manifest format:
 }
 ```
 
-When `versionCode` is higher than the installed build, Vela shows an update banner, downloads the APK to its cache, verifies the SHA-256, and launches the system installer via `FileProvider`. On Android 8+ the user may first need to allow "Install unknown apps" for Vela. Installation confirmation is always required by Android.
+When `versionCode` is higher than the installed build, Free Stream shows an update banner, downloads the APK to its cache, verifies the SHA-256, and launches the system installer via `FileProvider`. On Android 8+ the user may first need to allow "Install unknown apps" for Free Stream. Installation confirmation is always required by Android.
 
 To publish an update: bump `versionCode`/`versionName` in `app/build.gradle.kts`, build `:app:assembleRelease`, upload the new APK to a GitHub release, then update `versionCode`, `versionName`, `apkUrl`, `sha256` and `changelog` in `update/vela-update.json` and push to `main`.
 

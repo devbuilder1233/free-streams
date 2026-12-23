@@ -38,13 +38,13 @@ class MaintenanceWorker(
                     if (settings.autoInstallAppUpdates) {
                         val file = container.updates.download(state.manifest)
                         if (file != null) {
-                            notify("Vela update ready", "Version ${state.manifest.versionName.ifBlank { state.manifest.versionCode.toString() }} was downloaded. Open Vela and tap Install to finish.")
+                            notify("Free Stream update ready", "Version ${state.manifest.versionName.ifBlank { state.manifest.versionCode.toString() }} was downloaded. Open Free Stream and tap Install to finish.")
                         }
                     } else {
-                        notify("Vela update available", "Version ${state.manifest.versionName.ifBlank { state.manifest.versionCode.toString() }} is available. Open Vela, then Settings → Updates.")
+                        notify("Free Stream update available", "Version ${state.manifest.versionName.ifBlank { state.manifest.versionCode.toString() }} is available. Open Free Stream, then Settings → Updates.")
                     }
                 }
-                is UpdateUiState.Ready -> notify("Vela update ready", "An update is downloaded and ready to install. Open Vela to install it.")
+                is UpdateUiState.Ready -> notify("Free Stream update ready", "An update is downloaded and ready to install. Open Free Stream to install it.")
                 else -> Unit
             }
         }

@@ -96,7 +96,7 @@ fun HomeScreen(vm: VelaViewModel, isTv: Boolean) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Vela", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text("Free Stream", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                     Text(
                         "Movies & shows from your providers",
                         style = MaterialTheme.typography.bodySmall,
