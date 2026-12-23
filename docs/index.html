@@ -3,13 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vela — Stream, download and watch on Android TV &amp; phone</title>
-  <meta name="description" content="Vela is a clean Material 3 streaming app for Android phones, Android TV, Fire TV and Amlogic boxes. CloudStream repository and extension support, offline downloads, built-in subtitles, automatic updates and parental controls.">
+  <title>Free Stream — Free streaming app for Android TV &amp; phone (Vela)</title>
+  <meta name="description" content="Free Stream (Free Streams) is a free, open-source streaming app for Android phones, Android TV, Fire TV and TV boxes. Stream public-domain movies from Internet Archive, add CloudStream repositories and .cs3 extensions, download for offline viewing, get subtitles automatically, and protect kids with parental controls.">
+  <meta name="keywords" content="free stream, free streams, freestream, free streaming app, android tv streaming app, fire tv app, cloudstream, cs3 extensions, offline downloads, open source streaming">
   <meta name="theme-color" content="#090c14">
-  <meta property="og:title" content="Vela — Stream, download and watch on Android TV &amp; phone">
-  <meta property="og:description" content="CloudStream repo and extension support, offline downloads, subtitles, auto-updates and parental controls. Free and open source.">
+  <meta property="og:site_name" content="Free Stream">
+  <meta property="og:title" content="Free Stream — free streaming app for Android TV &amp; phone">
+  <meta property="og:description" content="Stream public-domain movies, add CloudStream repos and extensions, download for offline viewing, and protect kids with parental controls. Free and open source.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://devbuilder1233.github.io/free-streams/">
+  <meta property="og:image" content="https://devbuilder1233.github.io/free-streams/screenshots/home.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free Stream — free streaming app for Android TV &amp; phone">
+  <meta name="twitter:image" content="https://devbuilder1233.github.io/free-streams/screenshots/home.png">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://devbuilder1233.github.io/free-streams/">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -17,16 +23,48 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Vela",
-    "url": "https://devbuilder1233.github.io/free-streams/",
-    "description": "Material 3 streaming app for Android phones, Android TV, Fire TV and Amlogic boxes with CloudStream repo and extension support, offline downloads, subtitles, auto-updates and parental controls.",
-    "applicationCategory": "MultimediaApplication",
-    "operatingSystem": "Android 6.0+",
-    "softwareVersion": "1.0.0",
-    "downloadUrl": "https://github.com/devbuilder1233/free-streams/releases/download/v1.0.0/vela-1.0.0.apk",
-    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://devbuilder1233.github.io/free-streams/#website",
+        "name": "Free Stream",
+        "alternateName": ["Free Streams", "FreeStream", "Vela", "Vela Stream"],
+        "url": "https://devbuilder1233.github.io/free-streams/",
+        "description": "Free Stream is the official website for Vela, a free and open-source streaming app for Android phones, Android TV, Fire TV and TV boxes.",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://devbuilder1233.github.io/free-streams/#app",
+        "name": "Free Stream (Vela)",
+        "alternateName": ["Free Streams", "FreeStream", "Vela"],
+        "url": "https://devbuilder1233.github.io/free-streams/",
+        "description": "Material 3 streaming app for Android phones, Android TV, Fire TV and Amlogic boxes with CloudStream repo and extension support, offline downloads, subtitles, auto-updates and parental controls.",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Android 6.0+",
+        "softwareVersion": "1.0.0",
+        "downloadUrl": "https://github.com/devbuilder1233/free-streams/releases/download/v1.0.0/vela-1.0.0.apk",
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "image": "https://devbuilder1233.github.io/free-streams/screenshots/home.png",
+        "screenshot": [
+          "https://devbuilder1233.github.io/free-streams/screenshots/home.png",
+          "https://devbuilder1233.github.io/free-streams/screenshots/search.png",
+          "https://devbuilder1233.github.io/free-streams/screenshots/detail.png",
+          "https://devbuilder1233.github.io/free-streams/screenshots/player.png",
+          "https://devbuilder1233.github.io/free-streams/screenshots/downloads.png",
+          "https://devbuilder1233.github.io/free-streams/screenshots/parental.png"
+        ],
+        "featureList": [
+          "CloudStream repositories and .cs3 extensions",
+          "Internet Archive public-domain streaming",
+          "Offline downloads with HLS and AES-128 support",
+          "Subtitles with OpenSubtitles search",
+          "Automatic app updates",
+          "Parental controls and kids mode"
+        ],
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    ]
   }
   </script>
 </head>
@@ -36,10 +74,11 @@
   <div class="wrap nav-inner">
     <a class="brand" href="#top">
       <img src="icon.svg" alt="" width="34" height="34">
-      Vela
+      Free Stream
     </a>
     <nav class="nav-links" aria-label="Primary">
       <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
       <a href="#download">Download</a>
       <a href="#install">Install</a>
       <a href="#faq">FAQ</a>
@@ -61,12 +100,13 @@
     <div class="wrap hero-grid">
       <div>
         <span class="pill"><span class="dot"></span> v1.0.0 · Android 6.0+ · Phone &amp; TV</span>
-        <h1>Stream anything.<br><span class="grad">Watch it offline.</span></h1>
+        <h1>Free streams.<br><span class="grad">Watch them offline.</span></h1>
         <p class="lede">
-          Vela is a Material 3 media app for Android phones, Android TV, Fire TV and
-          Amlogic boxes. Bring your own CloudStream extension repos, download titles
-          for offline viewing, grab subtitles automatically, and lock things down with
-          parental controls.
+          <strong>Free Stream</strong> (the app formerly listed as Vela) is a free, open-source
+          streaming app for Android phones, Android TV, Fire TV and Amlogic boxes. Browse
+          public-domain movies on Internet Archive right away, add your own CloudStream
+          repositories and <code>.cs3</code> extensions, download titles for offline viewing,
+          grab subtitles automatically, and lock things down with parental controls.
         </p>
         <div class="hero-ctas">
           <a class="btn btn-primary" href="https://github.com/devbuilder1233/free-streams/releases/download/v1.0.0/vela-1.0.0.apk">
@@ -93,30 +133,50 @@
         </div>
       </div>
 
-      <div class="device" aria-hidden="true">
+      <div class="device shot hero-shot">
         <div class="device-screen">
-          <div class="mock-top">
-            <span class="chip w1"></span>
-            <span class="chip w2"></span>
-            <span class="chip w3"></span>
-            <span class="mock-spacer"></span>
-            <span class="mock-status">Kids mode on</span>
-          </div>
-          <div class="mock-hero">
-            <div class="mock-title"></div>
-            <div class="mock-sub"></div>
-            <div class="mock-btns">
-              <span class="mock-btn">Play</span>
-              <span class="mock-btn ghost">Download</span>
-            </div>
-          </div>
-          <div class="mock-row">
-            <div class="mock-card"><div class="poster"></div><div class="bar"></div><div class="bar short"></div></div>
-            <div class="mock-card"><div class="poster"></div><div class="bar"></div><div class="bar short"></div></div>
-            <div class="mock-card"><div class="poster"></div><div class="bar"></div><div class="bar short"></div></div>
-          </div>
+          <img src="screenshots/home.png" width="390" height="844" alt="Free Stream app home screen on Android showing the Vela header, Continue Watching row, Internet Archive movie rows and the Home, Search, Library, Downloads and Settings tabs">
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Screenshots -->
+  <section class="phones" id="screenshots">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Screenshots</div>
+        <h2>Take a look inside Free Stream</h2>
+        <p>Internet Archive browsing, search across providers, rich detail pages, the Media3 player, background downloads and PIN-protected parental controls — all in Material 3.</p>
+      </div>
+
+      <div class="shots-grid">
+        <figure class="shot wide">
+          <img src="screenshots/player.png" width="844" height="390" loading="lazy" alt="Free Stream video player showing Night of the Living Dead with play/pause, seek bar, 10-second skip, subtitle, speed, aspect ratio and next episode controls">
+          <figcaption><strong>Player.</strong> Media3 ExoPlayer with resume position, 10-second skips, speed control, aspect ratio modes (Fit / Zoom / Fill), subtitles and next episode.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/home.png" width="390" height="844" loading="lazy" alt="Free Stream home screen with Continue Watching and Internet Archive Popular and Recently Added rows">
+          <figcaption><strong>Home.</strong> Continue Watching plus rows from every enabled provider, starting with public-domain titles from Internet Archive.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/search.png" width="390" height="844" loading="lazy" alt="Free Stream search screen showing results for night with movie posters, year, runtime and format tags">
+          <figcaption><strong>Search.</strong> Search all providers at once or filter to one; results show posters, year, runtime and format tags.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/detail.png" width="390" height="844" loading="lazy" alt="Free Stream detail page for The General with synopsis, Play and Download buttons, Add to My List, sources and genres">
+          <figcaption><strong>Details.</strong> Synopsis, metadata, sources, Play and Download, My List and genres on one screen.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/downloads.png" width="390" height="844" loading="lazy" alt="Free Stream downloads screen showing completed offline movies with Play offline buttons, saved subtitles and a download in progress">
+          <figcaption><strong>Downloads.</strong> Background downloads with live progress, Play offline, and subtitles saved alongside each title.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/parental.png" width="390" height="844" loading="lazy" alt="Free Stream parental controls screen with PIN protection, Enable parental controls, Lock Settings with PIN, Kids mode, Hide adult content and blocked keywords">
+          <figcaption><strong>Parental controls.</strong> PIN lock, kids mode, hide adult content, blocked keywords and blocked providers.</figcaption>
+        </figure>
+      </div>
+      <p class="shots-note">Screens are UI previews rendered from the app's actual layouts, colors and labels (v1.0.0). Poster art is generated and shows public-domain film titles from Internet Archive.</p>
     </div>
   </section>
 
@@ -187,7 +247,7 @@
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">Download</div>
-        <h2>Get Vela 1.0.0</h2>
+        <h2>Get Free Stream (Vela) 1.0.0</h2>
         <p>Sideload the APK on any Android phone, TV or set-top box. Enable "Install unknown apps" for your browser or file manager when prompted.</p>
       </div>
 
@@ -227,7 +287,7 @@
           </div>
           <div class="side-card">
             <h4>Automatic app updates</h4>
-            <p>Release builds ship with the update manifest URL baked in. When a newer <span class="mono">versionCode</span> is published, Vela shows an update banner, downloads the APK and verifies its SHA-256 before installing.</p>
+            <p>Release builds ship with the update manifest URL baked in. When a newer <span class="mono">versionCode</span> is published, Free Stream shows an update banner, downloads the APK and verifies its SHA-256 before installing.</p>
             <p><a href="https://github.com/devbuilder1233/free-streams/blob/main/update/vela-update.json" target="_blank" rel="noopener">View the live update manifest</a></p>
           </div>
         </div>
@@ -258,7 +318,7 @@
         <div class="step">
           <div class="step-num">3</div>
           <h3>Add providers</h3>
-          <p>Vela starts with a built-in Internet Archive provider and the official CloudStream repo. Add repositories you trust under Extensions, then install the extensions you want.</p>
+          <p>Free Stream starts with a built-in Internet Archive provider and the official CloudStream repo. Add repositories you trust under Extensions, then install the extensions you want.</p>
         </div>
         <div class="step">
           <div class="step-num">4</div>
@@ -269,7 +329,7 @@
 
       <div class="tv-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8 20h8"/><path d="M12 17v3"/></svg>
-        <div><strong>On Android TV, Fire TV or an X96Q box:</strong> use a USB drive or the "Downloader" app to fetch the APK on the box itself, then open it from the launcher. Vela also registers a TV banner and supports D-pad remotes out of the box.</div>
+        <div><strong>On Android TV, Fire TV or an X96Q box:</strong> use a USB drive or the "Downloader" app to fetch the APK on the box itself, then open it from the launcher. Free Stream also registers a TV banner and supports D-pad remotes out of the box.</div>
       </div>
 
       <div class="devices-list" aria-label="Supported devices">
@@ -292,20 +352,24 @@
 
       <div class="faq-list">
         <details>
-          <summary>Is Vela free?</summary>
-          <div class="answer"><p>Yes. Vela is open source under GPL-3.0 and has no accounts, ads or paid tiers. Because it links the open-source CloudStream library, any redistribution must also be GPL-3.0.</p></div>
+          <summary>Is Free Stream the same as Vela?</summary>
+          <div class="answer"><p>Yes. <strong>Free Stream</strong> (also written FreeStream or Free Streams) is the website name for the <strong>Vela</strong> Android app. The APK keeps the package name <code>com.vela.stream</code> and the file name <code>vela-1.0.0.apk</code>, and the app's home header still says Vela.</p></div>
         </details>
         <details>
-          <summary>Does Vela include movies, shows or extensions?</summary>
-          <div class="answer"><p>Vela does not host, bundle or link to any copyrighted content. It ships with one built-in provider that indexes publicly available items on archive.org, plus the official CloudStream extensions repository. Any repositories or extensions you add are your own responsibility — extensions run third-party code with the app's network access, so only install what you trust.</p></div>
+          <summary>Is Free Stream free?</summary>
+          <div class="answer"><p>Yes. Free Stream is open source under GPL-3.0 and has no accounts, ads or paid tiers. Because it links the open-source CloudStream library, any redistribution must also be GPL-3.0.</p></div>
+        </details>
+        <details>
+          <summary>Does Free Stream include movies, shows or extensions?</summary>
+          <div class="answer"><p>Free Stream does not host, bundle or link to any copyrighted content. It ships with one built-in provider that indexes publicly available items on archive.org, plus the official CloudStream extensions repository. Any repositories or extensions you add are your own responsibility — extensions run third-party code with the app's network access, so only install what you trust.</p></div>
         </details>
         <details>
           <summary>How do automatic updates work?</summary>
-          <div class="answer"><p>Extensions are checked for updates every 12 hours in the background. For the app itself, Vela reads the update manifest listed in <a href="https://github.com/devbuilder1233/free-streams/blob/main/update/vela-update.json" target="_blank" rel="noopener">update/vela-update.json</a>, compares the <code>versionCode</code> with the installed build, and when a newer one exists it downloads the APK, verifies its SHA-256 and launches the system installer. Android always asks you to confirm the installation.</p></div>
+          <div class="answer"><p>Extensions are checked for updates every 12 hours in the background. For the app itself, it reads the update manifest listed in <a href="https://github.com/devbuilder1233/free-streams/blob/main/update/vela-update.json" target="_blank" rel="noopener">update/vela-update.json</a>, compares the <code>versionCode</code> with the installed build, and when a newer one exists it downloads the APK, verifies its SHA-256 and launches the system installer. Android always asks you to confirm the installation.</p></div>
         </details>
         <details>
           <summary>Which downloads work offline?</summary>
-          <div class="answer"><p>HLS and progressive MP4 sources can be downloaded, including AES-128 encrypted HLS. DASH-only sources and live streams are not supported for offline use and Vela will tell you when you pick one. Every download is verified, and subtitles can be saved alongside the video.</p></div>
+          <div class="answer"><p>HLS and progressive MP4 sources can be downloaded, including AES-128 encrypted HLS. DASH-only sources and live streams are not supported for offline use and the app will tell you when you pick one. Every download is verified, and subtitles can be saved alongside the video.</p></div>
         </details>
         <details>
           <summary>How do subtitles work?</summary>
@@ -322,7 +386,7 @@
       </div>
 
       <div class="legal">
-        <strong>A note on content and DRM.</strong> Vela is a player and library manager, not a content service. It does not bypass DRM and does not bundle or endorse piracy repositories. Streams are fetched and played using the providers and extensions you configure yourself; make sure you have the right to access anything you watch.
+        <strong>A note on content and DRM.</strong> Free Stream (Vela) is a player and library manager, not a content service. It does not bypass DRM and does not bundle or endorse piracy repositories. Streams are fetched and played using the providers and extensions you configure yourself; make sure you have the right to access anything you watch.
       </div>
     </div>
   </section>
@@ -332,8 +396,8 @@
 <footer>
   <div class="wrap footer-inner">
     <div>
-      <a class="brand" href="#top" style="font-size:1rem"><img src="icon.svg" alt="" width="26" height="26"> Vela</a>
-      <div style="margin-top:6px">© <span id="year">2026</span> Vela contributors · GPL-3.0</div>
+      <a class="brand" href="#top" style="font-size:1rem"><img src="icon.svg" alt="" width="26" height="26"> Free Stream</a>
+      <div style="margin-top:6px">© <span id="year">2026</span> Free Stream (Vela) contributors · GPL-3.0</div>
     </div>
     <div class="footer-links">
       <a href="https://github.com/devbuilder1233/free-streams" target="_blank" rel="noopener">Source code</a>

@@ -591,3 +591,75 @@ footer {
   .dl-meta { grid-template-columns: 1fr 1fr; }
   .hero-ctas .btn { flex: 1 1 100%; }
 }
+
+/* ---------- Screenshots gallery ---------- */
+.phones {
+  background: var(--bg-soft);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.hero-shot { max-width: 360px; margin-left: auto; }
+.device.shot { padding: 10px; }
+.device.shot .device-screen {
+  border-radius: 20px;
+  border: 1px solid rgba(157, 184, 255, 0.14);
+  background: var(--bg);
+  line-height: 0;
+}
+.device.shot img { display: block; width: 100%; height: auto; }
+.shots-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+}
+.shot {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+}
+.shot.wide { grid-column: 1 / -1; }
+.shot.wide img { width: 100%; }
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(157, 184, 255, 0.12);
+  background: var(--bg);
+}
+.shot figcaption {
+  padding: 12px 4px 4px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.shot figcaption strong { color: var(--text); }
+.shots-note {
+  margin-top: 18px;
+  font-size: 0.8rem;
+  color: var(--dim);
+}
+@media (max-width: 960px) {
+  .hero-shot { margin: 0 auto; }
+  .shots-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .shots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .shot { padding: 9px; border-radius: 16px; }
+  .shot.wide { grid-column: 1 / -1; }
+  .shot figcaption { font-size: 0.78rem; }
+}
+.hero-grid > * { min-width: 0; }
+.figure-reset, .shot { min-width: 0; }
+@media (max-width: 680px) {
+  .hero-shot { max-width: 280px; }
+  .nav-cta .btn-ghost { display: none; }
+}
+.sha code { min-width: 0; }
+@media (max-width: 960px) {
+  .download-grid { grid-template-columns: minmax(0, 1fr); }
+  .dl-card { min-width: 0; }
+}
