@@ -2,6 +2,8 @@
 
 Vela is an Android streaming client that is compatible with **CloudStream repositories and `.cs3` extensions**, built with Jetpack Compose and Material 3. It runs on phones, Android TV, Fire TV, and AOSP TV boxes such as the X96Q.
 
+**Website:** https://arhamahmed4055-sketch.github.io/free-streams/ — **Download:** [release APK](https://github.com/arhamahmed4055-sketch/free-streams/releases/download/v1.0.0/vela-1.0.0.apk)
+
 ## Features
 
 - **CloudStream repositories & extensions**
