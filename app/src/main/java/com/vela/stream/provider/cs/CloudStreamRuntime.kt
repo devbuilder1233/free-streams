@@ -432,16 +432,23 @@ class CloudStreamProvider(
     }
 
     override suspend fun home(): List<HomeSection> = coroutineScope {
-        if (runCatching { api.hasMainPage }.getOrDefault(false).not()) return@coroutineScope emptyList()
-        val requests = runCatching { api.mainPage }.getOrNull().orEmpty()
-        requests.map { page ->
+        val allPages = runCatching { api.mainPage }.getOrNull().orEmpty()
+        val hasMain = runCatching { api.hasMainPage }.getOrDefault(false)
+        val selected = allPages.filter { it.name.isNotBlank() || it.data.isNotBlank() }
+        val requests = when {
+            selected.isNotEmpty() -> selected.map { MainPageRequest(it.name, it.data, it.horizontalImages) }
+            hasMain -> listOf(MainPageRequest("", "", false))
+            else -> emptyList()
+        }
+        if (requests.isEmpty()) return@coroutineScope emptyList()
+        requests.map { req ->
             async(Dispatchers.IO) {
                 runCatching {
-                    val req = MainPageRequest(page.name, page.data, page.horizontalImages)
                     val resp = withTimeout(HOME_TIMEOUT_MS) { api.getMainPage(1, req) }
-                    resp?.items.orEmpty().map { list ->
-                        HomeSection(list.name, list.list.map { toItem(it) })
-                    }.filter { it.items.isNotEmpty() }
+                    resp?.items.orEmpty().mapNotNull { list ->
+                        val items = list.list.mapNotNull { sr -> runCatching { toItem(sr) }.getOrNull() }
+                        if (items.isEmpty()) null else HomeSection(list.name, items)
+                    }
                 }.getOrElse { emptyList() }
             }
         }.awaitAll().flatten()

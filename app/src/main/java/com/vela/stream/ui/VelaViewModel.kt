@@ -162,18 +162,24 @@ class VelaViewModel(app: Application) : AndroidViewModel(app) {
     // ---- Home ----
     var homeState by mutableStateOf<HomeState>(HomeState.Loading)
     private var homeLoadedAt = 0L
+    private var homeProviderSignature = ""
     private var homeJob: Job? = null
 
     fun ensureHome(force: Boolean = false) {
-        if (!force && homeState is HomeState.Loaded && System.currentTimeMillis() - homeLoadedAt < 5 * 60_000L) return
-        if (homeJob?.isActive == true) return
+        val allowedNow = container.filterProviders(container.providers.value)
+        val signature = allowedNow.joinToString("|") { it.id }
+        val providersChanged = signature != homeProviderSignature
+        if (!force && !providersChanged && homeState is HomeState.Loaded && System.currentTimeMillis() - homeLoadedAt < 5 * 60_000L) return
+        if (homeJob?.isActive == true) {
+            if (!force && !providersChanged) return
+            homeJob?.cancel()
+        }
         homeJob = viewModelScope.launch {
-            if (force) homeState = HomeState.Loading
-            val allowed = container.filterProviders(container.providers.value)
+            if (force || providersChanged) homeState = HomeState.Loading
             val sections = mutableListOf<FeedSection>()
             val errors = mutableListOf<String>()
             coroutineScope {
-                val jobs = allowed.map { p ->
+                val jobs = allowedNow.map { p ->
                     async(Dispatchers.IO) {
                         val res = runCatching { p.home() }
                         Triple(p, res.getOrNull(), res.exceptionOrNull())
@@ -194,6 +200,7 @@ class VelaViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             homeLoadedAt = System.currentTimeMillis()
+            homeProviderSignature = signature
             homeState = HomeState.Loaded(sections, errors)
         }
     }

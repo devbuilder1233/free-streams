@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vela.stream.provider.cs.ExtensionMeta
 import com.vela.stream.provider.cs.InstalledExtension
 import com.vela.stream.provider.cs.RepoManager
 import com.vela.stream.ui.VelaViewModel
@@ -67,6 +68,7 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
     val scope = rememberCoroutineScope()
 
     var repoInput by remember { mutableStateOf("") }
+    var catalogQuery by remember { mutableStateOf("") }
     var pendingUninstall by remember { mutableStateOf<InstalledExtension?>(null) }
     val context = LocalContext.current
 
@@ -88,6 +90,19 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
 
     LaunchedEffect(Unit) {
         if (catalog.isEmpty() && !refreshing) vm.refreshCatalog()
+    }
+
+    val filteredCatalog = remember(catalog, catalogQuery) {
+        val q = catalogQuery.trim().lowercase()
+        if (q.isEmpty()) catalog
+        else catalog.filter { meta ->
+            meta.name.lowercase().contains(q) ||
+                meta.internalName.lowercase().contains(q) ||
+                meta.description.orEmpty().lowercase().contains(q) ||
+                meta.authors.any { it.lowercase().contains(q) } ||
+                meta.language.orEmpty().lowercase().contains(q) ||
+                meta.tvTypes.any { it.lowercase().contains(q) }
+        }
     }
 
     LazyColumn(
@@ -154,7 +169,7 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
         if (installed.isEmpty()) {
             item(key = "installed_empty") {
                 Text(
-                    "No extensions installed yet. Tap Install .cs3 to sideload a plugin file — once installed it will appear here and its providers will show up on Home and Search.",
+                    "No extensions installed yet. Pick one from the catalog below and tap Install; it will appear here and its providers will show up on Home and Search. You can also tap Install .cs3 to sideload a plugin file.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
@@ -201,7 +216,7 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
                 Button(
                     onClick = { vm.refreshCatalog() },
                     enabled = !refreshing
-                ) { Text(if (refreshing) "Refreshing…" else "Refresh repositories") }
+                ) { Text(if (refreshing) "Refreshing…" else "Refresh catalog") }
                 OutlinedButton(
                     onClick = { vm.updateAllExtensions() },
                     enabled = !refreshing && installed.isNotEmpty()
@@ -292,6 +307,40 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
                 )
             }
         }
+
+        // ---- Catalog ----
+        item(key = "catalog_title") {
+            SettingGroupTitle("Browse catalog (${filteredCatalog.size})")
+            OutlinedTextField(
+                value = catalogQuery,
+                onValueChange = { catalogQuery = it },
+                singleLine = true,
+                placeholder = { Text("Filter extensions by name, language, type…") },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+            )
+        }
+        if (filteredCatalog.isEmpty()) {
+            item(key = "catalog_empty") {
+                Text(
+                    if (refreshing) "Loading catalog…"
+                    else if (catalog.isEmpty()) "No extensions in the catalog yet. Tap Refresh catalog to fetch the official repository, or add a repository above."
+                    else "No extensions match \"$catalogQuery\".",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                )
+            }
+        }
+        items(filteredCatalog, key = { "cat_${it.id}_${it.version}" }) { meta ->
+            val ext = installed.firstOrNull { it.id == meta.id }
+            CatalogRow(
+                meta = meta,
+                installed = ext,
+                onInstall = { vm.installExtension(meta) },
+                onUpdate = { vm.installExtension(meta) },
+                onUninstall = { ext?.let { pendingUninstall = it } }
+            )
+        }
     }
 
     val toUninstall = pendingUninstall
@@ -301,7 +350,7 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
             onDismiss = { pendingUninstall = null }
         ) {
             Text(
-                "The extension file will be deleted and its providers removed from Home and Search. You can reinstall it later by sideloading the .cs3 file again or adding its repository.",
+                "The extension file will be deleted and its providers removed from Home and Search. You can reinstall it later from the catalog.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -380,6 +429,104 @@ private fun InstalledRow(
             }
             Spacer(Modifier.weight(1f))
             TextButton(onClick = onUninstall) { Text("Uninstall") }
+        }
+    }
+}
+
+@Composable
+private fun CatalogRow(
+    meta: ExtensionMeta,
+    installed: InstalledExtension?,
+    onInstall: () -> Unit,
+    onUpdate: () -> Unit,
+    onUninstall: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    meta.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    buildString {
+                        append("v${meta.version}")
+                        if (meta.repoName.isNotBlank()) append(" · ${meta.repoName}")
+                        if (!meta.language.isNullOrBlank()) append(" · ${meta.language}")
+                        if (meta.tvTypes.isNotEmpty()) append(" · ${meta.tvTypes.joinToString(", ")}")
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (!meta.description.isNullOrBlank()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        meta.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (meta.authors.isNotEmpty()) {
+                    Text(
+                        "By ${meta.authors.joinToString(", ")}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            when {
+                !meta.installable -> {
+                    Text(
+                        "Legacy .jar extension — not supported",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                installed == null -> {
+                    Button(onClick = onInstall) { Text("Install") }
+                }
+                meta.version > installed.version -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Installed v${installed.version}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Button(onClick = onUpdate) { Text("Update to v${meta.version}") }
+                    }
+                }
+                else -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Installed ✓",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                        TextButton(onClick = onUninstall) { Text("Uninstall") }
+                    }
+                }
+            }
         }
     }
 }

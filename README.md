@@ -2,13 +2,14 @@
 
 **Free Stream** (previously Vela) is an Android streaming client that is compatible with **CloudStream repositories and `.cs3` extensions**, built with Jetpack Compose and Material 3. It runs on phones, Android TV, Fire TV, and AOSP TV boxes such as the X96Q.
 
-**Website:** https://devbuilder1233.github.io/free-streams/ — **Download:** [release APK](https://github.com/devbuilder1233/free-streams/releases/download/v1.1.2/free-stream-1.1.2.apk)
+**Website:** https://devbuilder1233.github.io/free-streams/ — **Download:** [release APK](https://github.com/devbuilder1233/free-streams/releases/download/v1.1.3/free-stream-1.1.3.apk)
 
 ## Features
 
 - **CloudStream repositories & extensions**
   - Preconfigured with only the official CloudStream extensions repository (`https://raw.githubusercontent.com/recloudstream/extensions/master/repo.json`).
-  - Add your own repositories (repo.json URL or `cloudstreamrepo://` address), refresh them, and update/uninstall/enable installed extensions. There is no built-in extension catalog browser — install extensions by sideloading a `.cs3` file from device storage.
+  - Add your own repositories (repo.json URL or `cloudstreamrepo://` address), refresh the catalog, and install/update/uninstall/enable extensions — or sideload a local `.cs3` file.
+  - Extension providers add their own Home rows of movies and series and appear in Search; Home refreshes automatically when you install or enable an extension.
   - Downloads are verified with SHA-256 (`fileHash`), plugins are loaded in a `PathClassLoader` with a real `manifest.json`, and a broken extension is isolated so it cannot crash the app.
   - Sideload a local `.cs3` file from device storage (with manifest validation), and open extension-provided settings screens when the plugin exposes one.
   - Extension updates can be checked and applied automatically (off by default; enable in Settings).
@@ -62,7 +63,7 @@ Build a debug APK:
 
 Output: `app/build/outputs/apk/debug/app-debug.apk` (package `com.vela.stream.debug`).
 
-A prebuilt debug APK is committed at [`dist/free-stream-debug.apk`](dist/free-stream-debug.apk) for direct sideloading (enable "Install unknown apps" on the device). A signed release build (`com.vela.stream`, version 1.1.2) is at [`dist/free-stream-1.1.2.apk`](dist/free-stream-1.1.2.apk) and attached to the GitHub release. Both are signed with the local keystore created for the 1.1.0 release (`vela-release.jks`, not committed) — keep that keystore safe if you plan to ship updates, since Android only installs updates signed by the same key.
+A prebuilt debug APK is committed at [`dist/free-stream-debug.apk`](dist/free-stream-debug.apk) for direct sideloading (enable "Install unknown apps" on the device). A signed release build (`com.vela.stream`, version 1.1.3) is at [`dist/free-stream-1.1.3.apk`](dist/free-stream-1.1.3.apk) and attached to the GitHub release. Both are signed with the local keystore created for the 1.1.0 release (`vela-release.jks`, not committed) — keep that keystore safe if you plan to ship updates, since Android only installs updates signed by the same key.
 
 Release build signing is read from environment variables `VELA_KEYSTORE`, `VELA_STORE_PASSWORD`, `VELA_KEY_ALIAS`, `VELA_KEY_PASSWORD` (or pass `-Pvela.updateManifestUrl=https://.../vela-update.json` to bake in a default update manifest URL).
 
@@ -74,11 +75,11 @@ Manifest format:
 
 ```json
 {
-  "versionCode": 4,
-  "versionName": "1.1.2",
-  "apkUrl": "https://example.com/vela/vela-1.1.2.apk",
+  "versionCode": 5,
+  "versionName": "1.1.3",
+  "apkUrl": "https://example.com/vela/vela-1.1.3.apk",
   "sha256": "<64-char hex sha256 of the apk>",
-  "changelog": "What's new in 1.1.2",
+  "changelog": "What's new in 1.1.3",
   "minSdk": 23,
   "mandatory": false
 }

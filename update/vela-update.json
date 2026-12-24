@@ -1,9 +1,9 @@
 {
-  "versionCode": 4,
-  "versionName": "1.1.2",
-  "apkUrl": "https://github.com/devbuilder1233/free-streams/releases/download/v1.1.2/free-stream-1.1.2.apk",
-  "sha256": "a5411d2f28d389de078cbde7e4a6c2ec19be8f4dc60b7d2b118d5d960ee48aaf",
-  "changelog": "Free Stream 1.1.2 - Automatic update checks are now off by default to save data and battery. You can still enable Auto-check for app updates and Auto-update extensions in Settings, or check manually at any time.",
+  "versionCode": 5,
+  "versionName": "1.1.3",
+  "apkUrl": "https://github.com/devbuilder1233/free-streams/releases/download/v1.1.3/free-stream-1.1.3.apk",
+  "sha256": "c401d3b5ac477087ddf16d7735f0b239baa787c3736034f7589ae29b348a09ff",
+  "changelog": "Free Stream 1.1.3 - The extension catalog is back: browse and filter extensions from your repositories and install them with one tap. Extension providers' movie and series rows now load on Home automatically when you install or enable an extension.",
   "minSdk": 23,
   "mandatory": false
 }
