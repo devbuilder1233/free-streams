@@ -18,8 +18,8 @@ data class AppSettings(
     val autoDownloadSubtitles: Boolean = true,
     val openSubtitlesApiKey: String = "",
     val maxDownloadQuality: Int = 1080,
-    val autoUpdateExtensions: Boolean = true,
-    val autoCheckAppUpdates: Boolean = true,
+    val autoUpdateExtensions: Boolean = false,
+    val autoCheckAppUpdates: Boolean = false,
     val autoInstallAppUpdates: Boolean = false,
     val updateManifestOverride: String = ""
 )
@@ -37,7 +37,19 @@ class Prefs(context: Context) {
     val settings: StateFlow<AppSettings> = _settings
 
     private fun loadSettings(): AppSettings {
-        val raw = sp.getString(KEY_SETTINGS, null) ?: return AppSettings()
+        val raw = sp.getString(KEY_SETTINGS, null)
+        if (!sp.getBoolean(KEY_UPDATE_DEFAULTS_APPLIED, false)) {
+            sp.edit().putBoolean(KEY_UPDATE_DEFAULTS_APPLIED, true).apply()
+            if (raw != null) {
+                val loaded = runCatching { VelaJson.decodeFromString(AppSettings.serializer(), raw) }
+                    .getOrElse { AppSettings() }
+                val migrated = loaded.copy(autoUpdateExtensions = false, autoCheckAppUpdates = false)
+                sp.edit().putString(KEY_SETTINGS, VelaJson.encodeToString(AppSettings.serializer(), migrated)).apply()
+                return migrated
+            }
+            return AppSettings()
+        }
+        if (raw == null) return AppSettings()
         return runCatching { VelaJson.decodeFromString(AppSettings.serializer(), raw) }.getOrElse { AppSettings() }
     }
 
@@ -54,5 +66,6 @@ class Prefs(context: Context) {
 
     companion object {
         private const val KEY_SETTINGS = "app_settings_v1"
+        private const val KEY_UPDATE_DEFAULTS_APPLIED = "update_defaults_off_v1"
     }
 }

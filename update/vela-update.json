@@ -1,9 +1,9 @@
 {
-  "versionCode": 3,
-  "versionName": "1.1.1",
-  "apkUrl": "https://github.com/devbuilder1233/free-streams/releases/download/v1.1.1/free-stream-1.1.1.apk",
-  "sha256": "78c8bd77a5b4bf4fb02463624cbbaba4c08544a2a9590ca04476fc42df068ee7",
-  "changelog": "Free Stream 1.1.1 - Dark mode is now the default on fresh installs, and the Extensions & Repositories screen is cleaner: the browse-catalog list was removed while repositories, installed extensions with update checks, and .cs3 sideloading remain.",
+  "versionCode": 4,
+  "versionName": "1.1.2",
+  "apkUrl": "https://github.com/devbuilder1233/free-streams/releases/download/v1.1.2/free-stream-1.1.2.apk",
+  "sha256": "a5411d2f28d389de078cbde7e4a6c2ec19be8f4dc60b7d2b118d5d960ee48aaf",
+  "changelog": "Free Stream 1.1.2 - Automatic update checks are now off by default to save data and battery. You can still enable Auto-check for app updates and Auto-update extensions in Settings, or check manually at any time.",
   "minSdk": 23,
   "mandatory": false
 }
