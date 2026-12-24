@@ -1,9 +1,9 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
-  "apkUrl": "https://github.com/devbuilder1233/free-streams/releases/download/v1.1.0/free-stream-1.1.0.apk",
-  "sha256": "7598a4c40acf12ebca952f1aef799baa00d7b6361ea3ef189da2527cf8996945",
-  "changelog": "Free Stream 1.1.0 - CloudStream parity update: Picture-in-Picture, external player, audio track selection, in-player source switching, speed picker, brightness/volume gestures, subtitle size & style, library backup/restore, local .cs3 installs, home provider filters, and a restart button.",
+  "versionCode": 3,
+  "versionName": "1.1.1",
+  "apkUrl": "https://github.com/devbuilder1233/free-streams/releases/download/v1.1.1/free-stream-1.1.1.apk",
+  "sha256": "78c8bd77a5b4bf4fb02463624cbbaba4c08544a2a9590ca04476fc42df068ee7",
+  "changelog": "Free Stream 1.1.1 - Dark mode is now the default on fresh installs, and the Extensions & Repositories screen is cleaner: the browse-catalog list was removed while repositories, installed extensions with update checks, and .cs3 sideloading remain.",
   "minSdk": 23,
   "mandatory": false
 }

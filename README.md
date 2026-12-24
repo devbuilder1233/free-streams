@@ -2,15 +2,15 @@
 
 **Free Stream** (previously Vela) is an Android streaming client that is compatible with **CloudStream repositories and `.cs3` extensions**, built with Jetpack Compose and Material 3. It runs on phones, Android TV, Fire TV, and AOSP TV boxes such as the X96Q.
 
-**Website:** https://devbuilder1233.github.io/free-streams/ — **Download:** [release APK](https://github.com/devbuilder1233/free-streams/releases/download/v1.1.0/free-stream-1.1.0.apk)
+**Website:** https://devbuilder1233.github.io/free-streams/ — **Download:** [release APK](https://github.com/devbuilder1233/free-streams/releases/download/v1.1.1/free-stream-1.1.1.apk)
 
 ## Features
 
 - **CloudStream repositories & extensions**
   - Preconfigured with only the official CloudStream extensions repository (`https://raw.githubusercontent.com/recloudstream/extensions/master/repo.json`).
-  - Add your own repositories (repo.json URL or `cloudstreamrepo://` address), refresh the catalog, install/update/uninstall/enable extensions.
+  - Add your own repositories (repo.json URL or `cloudstreamrepo://` address), refresh them, and update/uninstall/enable installed extensions. There is no built-in extension catalog browser — install extensions by sideloading a `.cs3` file from device storage.
   - Downloads are verified with SHA-256 (`fileHash`), plugins are loaded in a `PathClassLoader` with a real `manifest.json`, and a broken extension is isolated so it cannot crash the app.
-  - Sideload a local `.cs3` file from device storage, and open extension-provided settings screens when the plugin exposes one.
+  - Sideload a local `.cs3` file from device storage (with manifest validation), and open extension-provided settings screens when the plugin exposes one.
   - Extension updates can be checked and applied automatically.
 - **Built-in public-domain provider**
   - Internet Archive (archive.org) home rows, search, details, MP4 streams and sidecar subtitles. No third-party repo is required to start browsing legally.
@@ -37,6 +37,7 @@
   - 4-digit PIN (salted PBKDF2-HMAC-SHA256, never stored in plain text), optional Settings lock, app lock on relaunch, Kids Mode, hide adult content, blocked keywords, and blocked providers.
 - **TV-first details**
   - Leanback launcher entry + TV banner, D-pad focus rings and scaling on cards, `NavigationRail` on TV / `NavigationBar` on phones, and hardware key support (D-pad, Enter, Back, Media keys).
+  - Dark mode is the default on fresh installs; switch between System, Dark and Light in **Settings → Appearance**.
 
 ## Legal notice
 
@@ -60,7 +61,7 @@ Build a debug APK:
 
 Output: `app/build/outputs/apk/debug/app-debug.apk` (package `com.vela.stream.debug`).
 
-A prebuilt debug APK is committed at [`dist/free-stream-debug.apk`](dist/free-stream-debug.apk) for direct sideloading (enable "Install unknown apps" on the device). A signed release build (`com.vela.stream`, version 1.1.0) is at [`dist/free-stream-1.1.0.apk`](dist/free-stream-1.1.0.apk) and attached to the GitHub release. Both are signed with the local keystore created for this release (`vela-release.jks`, not committed) — keep that keystore safe if you plan to ship updates, since Android only installs updates signed by the same key.
+A prebuilt debug APK is committed at [`dist/free-stream-debug.apk`](dist/free-stream-debug.apk) for direct sideloading (enable "Install unknown apps" on the device). A signed release build (`com.vela.stream`, version 1.1.1) is at [`dist/free-stream-1.1.1.apk`](dist/free-stream-1.1.1.apk) and attached to the GitHub release. Both are signed with the local keystore created for the 1.1.0 release (`vela-release.jks`, not committed) — keep that keystore safe if you plan to ship updates, since Android only installs updates signed by the same key.
 
 Release build signing is read from environment variables `VELA_KEYSTORE`, `VELA_STORE_PASSWORD`, `VELA_KEY_ALIAS`, `VELA_KEY_PASSWORD` (or pass `-Pvela.updateManifestUrl=https://.../vela-update.json` to bake in a default update manifest URL).
 
@@ -72,11 +73,11 @@ Manifest format:
 
 ```json
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
-  "apkUrl": "https://example.com/vela/vela-1.1.0.apk",
+  "versionCode": 3,
+  "versionName": "1.1.1",
+  "apkUrl": "https://example.com/vela/vela-1.1.1.apk",
   "sha256": "<64-char hex sha256 of the apk>",
-  "changelog": "What's new in 1.1.0",
+  "changelog": "What's new in 1.1.1",
   "minSdk": 23,
   "mandatory": false
 }

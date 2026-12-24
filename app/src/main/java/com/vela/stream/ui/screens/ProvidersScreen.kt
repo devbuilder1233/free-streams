@@ -235,7 +235,7 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
                         )
                         if (!manifest?.description.isNullOrBlank()) {
                             Text(
-                                manifest!!.description,
+                                manifest.description,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 2,

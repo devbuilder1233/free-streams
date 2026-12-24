@@ -12,6 +12,7 @@
 *.aab
 !dist/free-stream-debug.apk
 !dist/free-stream-1.1.0.apk
+!dist/free-stream-1.1.1.apk
 .kotlin/
 /vela-release.jks
 /keystore.properties
