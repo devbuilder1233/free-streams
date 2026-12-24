@@ -321,7 +321,8 @@ class VelaViewModel(app: Application) : AndroidViewModel(app) {
         source: StreamSource,
         subtitles: List<SubtitleCandidate>,
         episodes: List<EpisodeItem> = emptyList(),
-        episodeIndex: Int = -1
+        episodeIndex: Int = -1,
+        sources: List<StreamSource> = emptyList()
     ) {
         val ctx = getApplication<Application>()
         val start = container.library.progressFor(item, episode)
@@ -331,6 +332,7 @@ class VelaViewModel(app: Application) : AndroidViewModel(app) {
             episodes = episodes,
             episodeIndex = episodeIndex,
             source = source,
+            sources = sources.ifEmpty { listOf(source) },
             subtitles = subtitles,
             title = item.title,
             subtitle = episode?.label ?: source.quality.takeIf { it.isNotBlank() && it != "Auto" },
@@ -390,6 +392,15 @@ class VelaViewModel(app: Application) : AndroidViewModel(app) {
             }.onFailure { e ->
                 showMessage("Install failed: ${e.message ?: e.javaClass.simpleName}")
             }
+        }
+    }
+
+    fun installLocalExtension(bytes: ByteArray, fileName: String) {
+        viewModelScope.launch {
+            showMessage("Installing $fileName…")
+            container.runtime.installLocal(bytes, fileName)
+                .onSuccess { ext -> showMessage("Installed ${ext.name}") }
+                .onFailure { e -> showMessage("Install failed: ${e.message ?: e.javaClass.simpleName}") }
         }
     }
 

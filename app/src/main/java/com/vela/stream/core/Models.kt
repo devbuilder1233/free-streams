@@ -114,6 +114,7 @@ data class PlayRequest(
     val episodes: List<EpisodeItem> = emptyList(),
     val episodeIndex: Int = -1,
     val source: StreamSource,
+    val sources: List<StreamSource> = emptyList(),
     val subtitles: List<SubtitleCandidate> = emptyList(),
     val title: String,
     val subtitle: String? = null,

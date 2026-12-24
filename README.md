@@ -2,7 +2,7 @@
 
 **Free Stream** (previously Vela) is an Android streaming client that is compatible with **CloudStream repositories and `.cs3` extensions**, built with Jetpack Compose and Material 3. It runs on phones, Android TV, Fire TV, and AOSP TV boxes such as the X96Q.
 
-**Website:** https://devbuilder1233.github.io/free-streams/ — **Download:** [release APK](https://github.com/devbuilder1233/free-streams/releases/download/v1.0.0/free-stream-1.0.0.apk)
+**Website:** https://devbuilder1233.github.io/free-streams/ — **Download:** [release APK](https://github.com/devbuilder1233/free-streams/releases/download/v1.1.0/free-stream-1.1.0.apk)
 
 ## Features
 
@@ -10,11 +10,15 @@
   - Preconfigured with only the official CloudStream extensions repository (`https://raw.githubusercontent.com/recloudstream/extensions/master/repo.json`).
   - Add your own repositories (repo.json URL or `cloudstreamrepo://` address), refresh the catalog, install/update/uninstall/enable extensions.
   - Downloads are verified with SHA-256 (`fileHash`), plugins are loaded in a `PathClassLoader` with a real `manifest.json`, and a broken extension is isolated so it cannot crash the app.
+  - Sideload a local `.cs3` file from device storage, and open extension-provided settings screens when the plugin exposes one.
   - Extension updates can be checked and applied automatically.
 - **Built-in public-domain provider**
   - Internet Archive (archive.org) home rows, search, details, MP4 streams and sidecar subtitles. No third-party repo is required to start browsing legally.
 - **Streaming player**
-  - Media3 ExoPlayer with HLS, DASH and progressive playback, custom Compose controls, D-pad support, resume position, next episode, speed control, aspect ratio modes (Fit / Zoom / Fill), and error recovery.
+  - Media3 ExoPlayer with HLS, DASH and progressive playback, custom Compose controls, D-pad support, resume position, next episode, speed picker (0.25x–3x), aspect ratio modes (Fit / Zoom / Fill), and error recovery.
+  - Picture-in-Picture (button on Android 8+, automatic on Android 12+ when leaving the app), external player handoff, audio-track selection for multi-audio sources, and in-player source/mirror switching.
+  - Touch gestures: double-tap play/pause, swipe up/down on the left half for brightness, on the right half for volume, plus a restart-from-beginning button.
+  - Subtitle size (Small–Extra large) and style (Outline / Box / Plain) options.
 - **Offline downloads**
   - Progressive (HTTP range resume) and HLS downloads (master/media playlists, AES-128 decryption, `EXT-X-MAP` init segments, separate audio renditions) via a foreground WorkManager worker with progress notifications.
   - Completed downloads play offline from local storage, with saved subtitles.
@@ -23,6 +27,9 @@
   - Provider-supplied subtitle candidates, auto-selection of your preferred language.
   - Optional OpenSubtitles REST API search/download using your own API key.
   - SRT → WebVTT conversion, sidecar `.vtt` files for offline downloads, and local subtitle import from device storage.
+- **Library & backup**
+  - Watchlist and watch history are stored locally; **Settings → Library & Backup** exports them to a JSON file and merges imports from another device.
+  - Home can be filtered by provider, and search supports per-provider chips and recent searches.
 - **Automatic updates**
   - Extensions: periodic background maintenance (`MaintenanceWorker`, every 12 h on network) refreshes repositories and updates installed extensions.
   - App: self-hosted update manifest with SHA-256 verification, download, and system installer launch. Android always requires the user to confirm installation.
@@ -53,7 +60,7 @@ Build a debug APK:
 
 Output: `app/build/outputs/apk/debug/app-debug.apk` (package `com.vela.stream.debug`).
 
-A prebuilt debug APK is committed at [`dist/vela-debug.apk`](dist/vela-debug.apk) for direct sideloading (enable "Install unknown apps" on the device). A signed release build (`com.vela.stream`, version 1.0.0) is at [`dist/free-stream-1.0.0.apk`](dist/free-stream-1.0.0.apk) and attached to the GitHub release. Both are signed with the local keystore created for this release (`vela-release.jks`, not committed) — keep that keystore safe if you plan to ship updates, since Android only installs updates signed by the same key.
+A prebuilt debug APK is committed at [`dist/free-stream-debug.apk`](dist/free-stream-debug.apk) for direct sideloading (enable "Install unknown apps" on the device). A signed release build (`com.vela.stream`, version 1.1.0) is at [`dist/free-stream-1.1.0.apk`](dist/free-stream-1.1.0.apk) and attached to the GitHub release. Both are signed with the local keystore created for this release (`vela-release.jks`, not committed) — keep that keystore safe if you plan to ship updates, since Android only installs updates signed by the same key.
 
 Release build signing is read from environment variables `VELA_KEYSTORE`, `VELA_STORE_PASSWORD`, `VELA_KEY_ALIAS`, `VELA_KEY_PASSWORD` (or pass `-Pvela.updateManifestUrl=https://.../vela-update.json` to bake in a default update manifest URL).
 
@@ -128,5 +135,5 @@ app/src/main/java/com/vela/stream/
 
 - Android requires user confirmation for app installation; "automatic" app updates stop at the system installer prompt.
 - DASH streams and live HLS streams cannot be downloaded.
-- Picture-in-Picture is declared for the player activity but not yet exposed in the UI.
+- Trakt/MyAnimeList sync is not implemented; library backup is manual JSON export/import.
 - Some CloudStream extensions rely on CloudStream-specific UI hooks or legacy APIs that cannot be supported in a standalone client; failing providers show an error instead of crashing.

@@ -1,10 +1,15 @@
 package com.vela.stream.player
 
 import android.app.Activity
+import android.app.PictureInPictureParams
+import android.media.AudioManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.util.Rational
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -16,6 +21,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -41,12 +47,17 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Forward10
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -102,16 +113,22 @@ import androidx.media3.common.MediaItem as ExoMediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.CaptionStyleCompat
 import androidx.media3.ui.PlayerView
+import androidx.media3.ui.SubtitleView
 import com.vela.stream.VelaApp
 import com.vela.stream.core.AppContainer
 import com.vela.stream.core.PlayRequest
 import com.vela.stream.core.StreamType
+import com.vela.stream.core.StreamSource
 import com.vela.stream.core.SubtitleCandidate
 import com.vela.stream.core.VelaJson
 import com.vela.stream.subtitle.OnlineSubtitle
@@ -122,8 +139,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.roundToInt
 
 class PlayerActivity : ComponentActivity() {
+    private val pipMode = mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -139,12 +159,27 @@ class PlayerActivity : ComponentActivity() {
             finish()
             return
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching {
+                setPictureInPictureParams(
+                    PictureInPictureParams.Builder()
+                        .setAspectRatio(Rational(16, 9))
+                        .setAutoEnterEnabled(true)
+                        .build()
+                )
+            }
+        }
         val container = (application as VelaApp).container
         setContent {
             VelaTheme(darkTheme = true, dynamicColor = false) {
-                PlayerScreen(request, container) { finish() }
+                PlayerScreen(request, container, pipMode.value) { finish() }
             }
         }
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        pipMode.value = isInPictureInPictureMode
     }
 
     override fun onStart() {
@@ -171,7 +206,7 @@ class PlayerActivity : ComponentActivity() {
 }
 
 @Composable
-private fun PlayerScreen(initial: PlayRequest, container: AppContainer, onExit: () -> Unit) {
+private fun PlayerScreen(initial: PlayRequest, container: AppContainer, inPip: Boolean, onExit: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val isTv = LocalConfiguration.current.uiMode and android.content.res.Configuration.UI_MODE_TYPE_MASK ==
@@ -195,9 +230,17 @@ private fun PlayerScreen(initial: PlayRequest, container: AppContainer, onExit: 
 
     var speed by remember { mutableFloatStateOf(1f) }
     var resizeMode by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
+    val settings by container.prefs.settings.collectAsStateWithLifecycle()
     var controlsVisible by remember { mutableStateOf(false) }
     var interactionTick by remember { mutableIntStateOf(0) }
     var showSubtitleDialog by remember { mutableStateOf(false) }
+    var gestureHint by remember { mutableStateOf<String?>(null) }
+    val activity = context as? Activity
+    var showSourceDialog by remember { mutableStateOf(false) }
+    var showSpeedDialog by remember { mutableStateOf(false) }
+    var showAudioDialog by remember { mutableStateOf(false) }
+    var audioTracks by remember { mutableStateOf<Tracks?>(null) }
+    var audioOverrideActive by remember { mutableStateOf(false) }
 
     val rootFocus = remember { FocusRequester() }
     val playPauseFocus = remember { FocusRequester() }
@@ -227,6 +270,10 @@ private fun PlayerScreen(initial: PlayRequest, container: AppContainer, onExit: 
             .setUserAgent("VelaStream/1.0 (Android)")
         val factory = DefaultMediaSourceFactory(DefaultDataSource.Factory(context, httpFactory))
         player.setMediaSource(factory.createMediaSource(builder.build()))
+        runCatching {
+            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().clearOverrides().build()
+        }
+        audioOverrideActive = false
         player.playbackParameters = player.playbackParameters.withSpeed(speed)
         player.prepare()
         if (startMs > 0) player.seekTo(startMs)
@@ -267,6 +314,68 @@ private fun PlayerScreen(initial: PlayRequest, container: AppContainer, onExit: 
             delay(3500)
             if (message == text) message = null
         }
+    }
+
+    fun enterPip() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            showMessage("Picture-in-Picture requires Android 8+")
+            return
+        }
+        val activity = context as? Activity ?: return
+        val size = player.videoSize
+        val aspect = if (size.width > 0 && size.height > 0) {
+            (size.width.toFloat() / size.height).coerceIn(0.5f, 2.39f)
+        } else 16f / 9f
+        runCatching {
+            activity.enterPictureInPictureMode(
+                PictureInPictureParams.Builder()
+                    .setAspectRatio(Rational((aspect * 1000).toInt(), 1000))
+                    .build()
+            )
+        }.onFailure { showMessage("Picture-in-Picture is not available here") }
+    }
+
+    fun openExternally() {
+        val url = request.source.url
+        val clean = url.substringBefore('?').substringBefore('#')
+        val mime = when {
+            request.source.type == StreamType.HLS || clean.endsWith(".m3u8", true) -> "application/x-mpegURL"
+            request.source.type == StreamType.DASH || clean.endsWith(".mpd", true) -> "application/dash+xml"
+            else -> "video/*"
+        }
+        val intent = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(url), mime)
+        runCatching { context.startActivity(Intent.createChooser(intent, "Open with")) }
+            .onFailure { showMessage("No external video player found") }
+    }
+
+    fun selectAudioTrack(group: Tracks.Group, index: Int) {
+        runCatching {
+            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, index))
+                .build()
+            audioOverrideActive = true
+        }.onFailure { showMessage("Could not switch audio track") }
+        interactionTick++
+    }
+
+    fun clearAudioOverride() {
+        runCatching {
+            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().clearOverrides().build()
+            audioOverrideActive = false
+        }
+        interactionTick++
+    }
+
+    fun switchSource(newSource: StreamSource) {
+        if (newSource.url == request.source.url) return
+        val pos = player.currentPosition.coerceAtLeast(0L)
+        request = request.copy(source = newSource)
+        ended = false
+        errorMessage = null
+        buffering = true
+        rebuild(pos, true)
+        val desc = listOf(newSource.sourceName, newSource.quality).filter { it.isNotBlank() && it != "Auto" }.joinToString(" · ")
+        showMessage(if (desc.isBlank()) "Source switched" else "Source: $desc")
     }
 
     suspend fun applySubtitleCandidate(candidate: SubtitleCandidate?, labelOverride: String? = null): Boolean {
@@ -377,6 +486,10 @@ private fun PlayerScreen(initial: PlayRequest, container: AppContainer, onExit: 
                 if (!playing && player.playbackState == Player.STATE_READY) runCatching { saveProgress() }
             }
 
+            override fun onTracksChanged(tracks: Tracks) {
+                audioTracks = tracks
+            }
+
             override fun onPlayerError(error: PlaybackException) {
                 errorMessage = error.cause?.message ?: error.message ?: "Playback failed (${error.errorCodeName})"
                 buffering = false
@@ -436,16 +549,29 @@ private fun PlayerScreen(initial: PlayRequest, container: AppContainer, onExit: 
     }
 
     // Auto-hide controls.
-    LaunchedEffect(controlsVisible, interactionTick, isPlaying, showSubtitleDialog, subtitleBusy) {
-        if (controlsVisible && isPlaying && !showSubtitleDialog && !subtitleBusy) {
+    LaunchedEffect(controlsVisible, interactionTick, isPlaying, showSubtitleDialog, showSourceDialog, showSpeedDialog, showAudioDialog, subtitleBusy) {
+        if (controlsVisible && isPlaying && !showSubtitleDialog && !showSourceDialog && !showSpeedDialog && !showAudioDialog && !subtitleBusy) {
             delay(6000)
             hideControls()
         }
     }
 
-    BackHandler {
+    LaunchedEffect(inPip) {
+        if (inPip) {
+            controlsVisible = false
+            showSubtitleDialog = false
+            showSourceDialog = false
+            showSpeedDialog = false
+            showAudioDialog = false
+        }
+    }
+
+    BackHandler(enabled = !inPip) {
         when {
             showSubtitleDialog -> showSubtitleDialog = false
+            showSourceDialog -> showSourceDialog = false
+            showSpeedDialog -> showSpeedDialog = false
+            showAudioDialog -> showAudioDialog = false
             controlsVisible -> hideControls()
             else -> {
                 runCatching { saveProgress() }
@@ -461,6 +587,7 @@ private fun PlayerScreen(initial: PlayRequest, container: AppContainer, onExit: 
             .focusRequester(rootFocus)
             .focusable()
             .onKeyEvent { e ->
+                if (inPip) return@onKeyEvent false
                 if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
                 when (e.key) {
                     Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
@@ -504,12 +631,30 @@ private fun PlayerScreen(initial: PlayRequest, container: AppContainer, onExit: 
             update = { view ->
                 view.player = exoPlayer
                 view.resizeMode = resizeMode
+                view.subtitleView?.let { sv ->
+                    val style = when (settings.subtitleStyle) {
+                        1 -> CaptionStyleCompat(
+                            android.graphics.Color.WHITE, 0xCC000000.toInt(), android.graphics.Color.TRANSPARENT,
+                            CaptionStyleCompat.EDGE_TYPE_NONE, android.graphics.Color.TRANSPARENT, null
+                        )
+                        2 -> CaptionStyleCompat(
+                            android.graphics.Color.WHITE, android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT,
+                            CaptionStyleCompat.EDGE_TYPE_NONE, android.graphics.Color.TRANSPARENT, null
+                        )
+                        else -> CaptionStyleCompat(
+                            android.graphics.Color.WHITE, android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT,
+                            CaptionStyleCompat.EDGE_TYPE_OUTLINE, android.graphics.Color.BLACK, null
+                        )
+                    }
+                    sv.setStyle(style)
+                    sv.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * settings.subtitleScale.coerceIn(0.5f, 2f))
+                }
             },
             modifier = Modifier.fillMaxSize()
         )
 
         // Touch layer above the SurfaceView.
-        Box(
+        if (!inPip) Box(
             modifier = Modifier
                 .matchParentSize()
                 .pointerInput(Unit) {
@@ -520,9 +665,70 @@ private fun PlayerScreen(initial: PlayRequest, container: AppContainer, onExit: 
                         onDoubleTap = { togglePlayPause() }
                     )
                 }
+                .pointerInput(Unit) {
+                    var mode = -1
+                    var value = 0.5f
+                    val audioManager = runCatching {
+                        context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                    }.getOrNull()
+                    detectVerticalDragGestures(
+                        onDragStart = { offset ->
+                            mode = if (offset.x < size.width / 2f) 0 else 1
+                            value = if (mode == 0) {
+                                val cur = activity?.window?.attributes?.screenBrightness ?: -1f
+                                if (cur < 0f) 0.5f else cur
+                            } else {
+                                val max = audioManager?.getStreamMaxVolume(AudioManager.STREAM_MUSIC)?.coerceAtLeast(1) ?: 1
+                                (audioManager?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: 0).toFloat() / max
+                            }
+                        },
+                        onVerticalDrag = { change, dragAmount ->
+                            change.consume()
+                            val delta = -dragAmount / (size.height.coerceAtLeast(1).toFloat() * 0.8f)
+                            value = (value + delta).coerceIn(0f, 1f)
+                            if (mode == 0) {
+                                runCatching {
+                                    val window = activity?.window ?: return@runCatching
+                                    val lp = window.attributes
+                                    lp.screenBrightness = value.coerceAtLeast(0.01f)
+                                    window.attributes = lp
+                                }
+                            } else if (mode == 1 && audioManager != null) {
+                                val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+                                runCatching {
+                                    audioManager.setStreamVolume(
+                                        AudioManager.STREAM_MUSIC,
+                                        (value * max).roundToInt().coerceIn(0, max),
+                                        0
+                                    )
+                                }
+                            }
+                            gestureHint = (if (mode == 0) "Brightness " else "Volume ") + "${(value * 100).roundToInt()}%"
+                        },
+                        onDragEnd = {
+                            gestureHint?.let { showMessage(it) }
+                            gestureHint = null
+                        },
+                        onDragCancel = { gestureHint = null }
+                    )
+                }
         )
 
-        if (buffering && errorMessage == null && !ended && !nextLoading) {
+        gestureHint?.let { hint ->
+            Text(
+                hint,
+                color = Color.White,
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 56.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(0xCC1A1D2B))
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+        }
+
+        if (buffering && errorMessage == null && !ended && !nextLoading && !inPip) {
             CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.Center))
         }
 
@@ -651,6 +857,12 @@ private fun PlayerScreen(initial: PlayRequest, container: AppContainer, onExit: 
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    PlayerIconButton(Icons.Filled.Replay, "Restart from beginning", onClick = {
+                        player.seekTo(0L)
+                        positionMs = 0L
+                        interactionTick++
+                        showMessage("Restarted from beginning")
+                    })
                     PlayerIconButton(Icons.Filled.Replay10, "Rewind 10 seconds", onClick = { seekBy(-10_000); interactionTick++ })
                     PlayerIconButton(
                         icon = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
@@ -666,13 +878,9 @@ private fun PlayerScreen(initial: PlayRequest, container: AppContainer, onExit: 
                         interactionTick++
                         showSubtitleDialog = true
                     })
-                    val speeds = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
                     PlayerTextButton("${trimSpeed(speed)}x", "Playback speed") {
-                        val idx = speeds.indexOf(speed)
-                        speed = speeds[(idx + 1) % speeds.size]
-                        player.playbackParameters = player.playbackParameters.withSpeed(speed)
                         interactionTick++
-                        showMessage("Speed ${trimSpeed(speed)}x")
+                        showSpeedDialog = true
                     }
                     val modes = listOf(
                         AspectRatioFrameLayout.RESIZE_MODE_FIT to "Fit",
@@ -685,6 +893,26 @@ private fun PlayerScreen(initial: PlayRequest, container: AppContainer, onExit: 
                         resizeMode = modes[(idx + 1) % modes.size].first
                         interactionTick++
                         showMessage("Aspect ${modes.first { it.first == resizeMode }.second}")
+                    }
+                    if (request.sources.size > 1) {
+                        PlayerIconButton(Icons.Filled.SwapHoriz, "Switch source", onClick = {
+                            interactionTick++
+                            showSourceDialog = true
+                        })
+                    }
+                    PlayerIconButton(Icons.Filled.Audiotrack, "Audio track", onClick = {
+                        interactionTick++
+                        showAudioDialog = true
+                    })
+                    PlayerIconButton(Icons.AutoMirrored.Filled.OpenInNew, "Open in external player", onClick = {
+                        interactionTick++
+                        openExternally()
+                    })
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        PlayerIconButton(Icons.Filled.PictureInPictureAlt, "Picture-in-Picture", onClick = {
+                            interactionTick++
+                            enterPip()
+                        })
                     }
                 }
                 if (durationMs == 0L && !isPlaying) Spacer(Modifier.height(4.dp))
@@ -722,6 +950,42 @@ private fun PlayerScreen(initial: PlayRequest, container: AppContainer, onExit: 
                     }
                 },
                 onNotify = { showMessage(it) }
+            )
+        }
+
+        if (showSourceDialog) {
+            SourceDialog(
+                sources = request.sources,
+                current = request.source,
+                onDismiss = { showSourceDialog = false },
+                onSelect = { src ->
+                    showSourceDialog = false
+                    switchSource(src)
+                }
+            )
+        }
+
+        if (showAudioDialog) {
+            AudioTrackDialog(
+                tracks = audioTracks,
+                overrideActive = audioOverrideActive,
+                onDismiss = { showAudioDialog = false },
+                onSelect = { group, index -> selectAudioTrack(group, index) },
+                onAuto = { clearAudioOverride() }
+            )
+        }
+
+        if (showSpeedDialog) {
+            SpeedDialog(
+                current = speed,
+                onDismiss = { showSpeedDialog = false },
+                onSelect = { newSpeed ->
+                    speed = newSpeed
+                    player.playbackParameters = player.playbackParameters.withSpeed(newSpeed)
+                    showSpeedDialog = false
+                    interactionTick++
+                    showMessage("Speed ${trimSpeed(newSpeed)}x")
+                }
             )
         }
 
@@ -972,6 +1236,183 @@ private fun SubtitleDialog(
             }
         }
     }
+}
+
+@Composable
+private fun SpeedDialog(
+    current: Float,
+    onDismiss: () -> Unit,
+    onSelect: (Float) -> Unit
+) {
+    val speeds = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f)
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(0.92f).heightIn(max = 600.dp),
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 4.dp
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Playback speed", style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(modifier = Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    items(speeds) { s ->
+                        val selected = s == current
+                        DialogRow(
+                            title = (if (selected) "✓ " else "") + "${trimSpeed(s)}x",
+                            subtitle = when (s) {
+                                1f -> "Normal speed"
+                                in 0f..0.9f -> "Slow motion"
+                                else -> "Faster than normal"
+                            },
+                            selected = selected
+                        ) { onSelect(s) }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text("Close") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SourceDialog(
+    sources: List<StreamSource>,
+    current: StreamSource,
+    onDismiss: () -> Unit,
+    onSelect: (StreamSource) -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(0.92f).heightIn(max = 600.dp),
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 4.dp
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Sources", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    "Switch mirror or quality without leaving playback",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(modifier = Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    items(sources, key = { it.url }) { src ->
+                        val isCurrent = src.url == current.url || (src.sourceName == current.sourceName && src.quality == current.quality)
+                        val title = listOf(src.quality, src.sourceName).filter { it.isNotBlank() && it != "Auto" }
+                            .distinct().joinToString(" · ").ifBlank { "Stream" }
+                        val typeLabel = when (src.type) {
+                            StreamType.HLS -> "HLS"
+                            StreamType.DASH -> "DASH"
+                            StreamType.VIDEO -> "Direct"
+                        }
+                        DialogRow(
+                            title = (if (isCurrent) "▶ " else "") + title,
+                            subtitle = listOf(typeLabel, if (isCurrent) "Playing now" else "Tap to switch").joinToString(" · "),
+                            selected = isCurrent
+                        ) { onSelect(src) }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text("Close") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AudioTrackDialog(
+    tracks: Tracks?,
+    overrideActive: Boolean,
+    onDismiss: () -> Unit,
+    onSelect: (Tracks.Group, Int) -> Unit,
+    onAuto: () -> Unit
+) {
+    val audioGroups = tracks?.groups?.filter { it.type == C.TRACK_TYPE_AUDIO }.orEmpty()
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(0.92f).heightIn(max = 600.dp),
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 4.dp
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Audio track", style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(modifier = Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    item {
+                        DialogRow(
+                            title = "Auto",
+                            subtitle = "Default track chosen by the player",
+                            selected = !overrideActive,
+                            onClick = onAuto
+                        )
+                    }
+                    if (audioGroups.isEmpty()) {
+                        item {
+                            Text(
+                                "No selectable audio tracks detected for this source.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                    }
+                    audioGroups.forEachIndexed { groupIndex, group ->
+                        if (audioGroups.size > 1) {
+                            item { DialogSectionTitle("Audio group ${groupIndex + 1}") }
+                        }
+                        items(group.length) { trackIndex ->
+                            val format = group.getTrackFormat(trackIndex)
+                            DialogRow(
+                                title = audioTrackTitle(format, trackIndex),
+                                subtitle = audioTrackSubtitle(format),
+                                selected = group.isTrackSelected(trackIndex),
+                                onClick = { onSelect(group, trackIndex) }
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text("Close") }
+                }
+            }
+        }
+    }
+}
+
+private fun audioTrackTitle(format: androidx.media3.common.Format, index: Int): String {
+    val label = format.label?.takeIf { it.isNotBlank() }
+    val lang = format.language?.takeIf { it.isNotBlank() && it != "und" }?.let { code ->
+        runCatching { java.util.Locale.forLanguageTag(code).displayLanguage }.getOrNull()?.takeIf { it.isNotBlank() }
+    }
+    return label ?: lang ?: "Track ${index + 1}"
+}
+
+private fun audioTrackSubtitle(format: androidx.media3.common.Format): String? {
+    val parts = mutableListOf<String>()
+    val lang = format.language?.takeIf { it.isNotBlank() && it != "und" }?.let { code ->
+        runCatching { java.util.Locale.forLanguageTag(code).displayLanguage }.getOrNull()?.takeIf { it.isNotBlank() }
+    }
+    if (format.label?.isNotBlank() == true && lang != null) parts += lang
+    if (format.channelCount > 0) {
+        parts += when (format.channelCount) {
+            1 -> "Mono"
+            2 -> "Stereo"
+            6 -> "5.1 surround"
+            8 -> "7.1 surround"
+            else -> "${format.channelCount} channels"
+        }
+    }
+    format.codecs?.takeIf { it.isNotBlank() }?.let { parts += it.uppercase() }
+    return parts.joinToString(" · ").takeIf { it.isNotBlank() }
 }
 
 @Composable

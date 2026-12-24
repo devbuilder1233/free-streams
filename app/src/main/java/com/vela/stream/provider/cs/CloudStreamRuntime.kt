@@ -57,6 +57,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import java.util.zip.ZipInputStream
 
 class CloudStreamRuntime(
     private val context: Context,
@@ -232,6 +233,87 @@ class CloudStreamRuntime(
             }
         }
     }
+
+    suspend fun installLocal(bytes: ByteArray, fileName: String): Result<InstalledExtension> = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                if (bytes.isEmpty()) throw IOException("The selected file is empty")
+                val manifestText = readManifestFromCs3(bytes) ?: throw IOException("Not a valid .cs3 package: manifest.json not found")
+                val manifest = json.parseToJsonElement(manifestText) as? kotlinx.serialization.json.JsonObject
+                    ?: throw IOException("Invalid manifest.json in package")
+                val pluginClass = (manifest["pluginClassName"] as? kotlinx.serialization.json.JsonPrimitive)?.content
+                    ?.takeIf { it.isNotBlank() } ?: throw IOException("Invalid manifest: missing pluginClassName")
+                val name = (manifest["name"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
+                    ?: fileName.substringBeforeLast('.').ifBlank { "Local extension" }
+                val version = (manifest["version"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 1
+                val computed = sha256Hex(bytes)
+                val dir = File(context.filesDir, "extensions").apply { mkdirs() }
+                val safeName = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                val file = File(dir, "local-$safeName-$version-${computed.take(8)}.cs3")
+                if (!file.exists()) {
+                    val tmp = File(dir, file.name + ".tmp")
+                    tmp.writeBytes(bytes)
+                    if (!tmp.renameTo(file)) {
+                        file.writeBytes(bytes)
+                        tmp.delete()
+                    }
+                }
+                runCatching { file.setReadOnly() }
+                val id = "local:${fileName.lowercase()}@$safeName"
+                val previous = _installed.value.firstOrNull { it.id == id }
+                val ext = InstalledExtension(
+                    id = id,
+                    name = name,
+                    internalName = safeName,
+                    version = version,
+                    repoUrl = "local",
+                    repoName = "Local file",
+                    filePath = file.absolutePath,
+                    url = "",
+                    enabled = true,
+                    lastError = null,
+                    adult = false,
+                    installedAt = System.currentTimeMillis()
+                )
+                persist(_installed.value.filterNot { it.id == id } + ext)
+                if (previous != null && previous.filePath != file.absolutePath) {
+                    runCatching { File(previous.filePath).delete() }
+                }
+                reloadLocked()
+                val loadedExt = _installed.value.firstOrNull { it.id == id } ?: ext
+                if (loadedExt.lastError != null) throw IOException(loadedExt.lastError)
+                loadedExt
+            }
+        }
+    }
+
+    private fun readManifestFromCs3(bytes: ByteArray): String? {
+        return runCatching {
+            ZipInputStream(java.io.ByteArrayInputStream(bytes)).use { zip ->
+                var entry = zip.nextEntry
+                while (entry != null) {
+                    val entryName = entry.name.trimStart('/')
+                    if (entryName == "manifest.json" || entryName.endsWith("/manifest.json")) {
+                        return@use zip.readBytes().toString(Charsets.UTF_8)
+                    }
+                    entry = zip.nextEntry
+                }
+                null
+            }
+        }.getOrNull()
+    }
+
+    fun hasExtensionSettings(id: String): Boolean = runCatching {
+        (loaded[id]?.plugin as? Plugin)?.openSettings != null
+    }.getOrDefault(false)
+
+    /** Runs the extension's own settings hook. Must be called from the main thread. */
+    fun openExtensionSettings(context: Context, id: String): Boolean = runCatching {
+        val plugin = loaded[id]?.plugin as? Plugin
+        val action = plugin?.openSettings ?: return false
+        action(context)
+        true
+    }.getOrDefault(false)
 
     suspend fun uninstall(id: String) = mutex.withLock {
         withContext(Dispatchers.IO) {

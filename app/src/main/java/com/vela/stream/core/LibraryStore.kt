@@ -2,7 +2,16 @@ package com.vela.stream.core
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+
+@Serializable
+data class LibraryBackup(
+    val version: Int = 1,
+    val exportedAt: Long = 0L,
+    val watchlist: List<MediaItem> = emptyList(),
+    val history: List<HistoryEntry> = emptyList()
+)
 
 class LibraryStore(private val prefs: Prefs) {
     private val historySerializer = ListSerializer(HistoryEntry.serializer())
@@ -60,6 +69,30 @@ class LibraryStore(private val prefs: Prefs) {
 
     fun continueWatching(): List<HistoryEntry> =
         _history.value.filter { !it.finished && it.positionMs > 3000 }.sortedByDescending { it.updatedAt }.take(20)
+
+    fun exportBackup(): String = VelaJson.encodeToString(
+        LibraryBackup.serializer(),
+        LibraryBackup(
+            exportedAt = System.currentTimeMillis(),
+            watchlist = _watchlist.value,
+            history = _history.value
+        )
+    )
+
+    fun importBackup(raw: String): LibraryBackup {
+        val backup = VelaJson.decodeFromString(LibraryBackup.serializer(), raw.trim())
+        if (backup.version > 1) throw IllegalArgumentException("Backup was created by a newer version of Free Stream")
+        val existingWatch = _watchlist.value.map { it.key }.toSet()
+        val mergedWatch = _watchlist.value + backup.watchlist.filter { it.key !in existingWatch }.distinctBy { it.key }
+        persistWatchlist(mergedWatch)
+        val mergedHistory = (backup.history + _history.value)
+            .groupBy { it.entryKey }
+            .map { (_, entries) -> entries.maxBy { it.updatedAt } }
+            .sortedByDescending { it.updatedAt }
+            .take(120)
+        persistHistory(mergedHistory)
+        return backup
+    }
 
     companion object {
         private const val KEY_HISTORY = "watch_history_v1"

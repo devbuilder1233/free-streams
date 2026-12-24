@@ -601,7 +601,7 @@ private fun StreamSourceRow(
 
     fun playNow() {
         vm.closeStreamPicker()
-        vm.play(stream.item, episode, source, stream.subtitles, episodes, episodeIndex)
+        vm.play(stream.item, episode, source, stream.subtitles, episodes, episodeIndex, stream.sources)
     }
 
     Column(

@@ -13,6 +13,8 @@ data class AppSettings(
     val dynamicColor: Boolean = false,
     val autoPlayNext: Boolean = true,
     val subtitleLang: String = "en",
+    val subtitleScale: Float = 1f,
+    val subtitleStyle: Int = 0, // 0 outline, 1 box, 2 plain
     val autoDownloadSubtitles: Boolean = true,
     val openSubtitlesApiKey: String = "",
     val maxDownloadQuality: Int = 1080,

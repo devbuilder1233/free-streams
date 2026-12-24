@@ -2,6 +2,8 @@ package com.vela.stream.ui.screens
 
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -31,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -40,7 +43,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,6 +92,11 @@ fun HomeScreen(vm: VelaViewModel, isTv: Boolean) {
             .take(20)
     }
     val filteredWatchlist = remember(watchlist, parental) { container.filterItems(watchlist) }
+    var homeProviderFilter by remember { mutableStateOf<String?>(null) }
+    val homeSections = (vm.homeState as? HomeState.Loaded)?.sections.orEmpty()
+    val homeProviders = remember(homeSections) {
+        homeSections.map { it.providerId to it.providerName }.distinctBy { it.first }
+    }
     val cardWidth: Dp = if (isTv) 148.dp else 124.dp
 
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
@@ -164,7 +174,33 @@ fun HomeScreen(vm: VelaViewModel, isTv: Boolean) {
                             }
                         }
                     }
-                    state.sections.forEach { section ->
+                    val activeProvider = homeProviderFilter?.takeIf { id -> homeProviders.any { it.first == id } }
+                    if (homeProviders.size > 1) {
+                        item(key = "home_provider_filter") {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState())
+                                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                FilterChip(
+                                    selected = activeProvider == null,
+                                    onClick = { homeProviderFilter = null },
+                                    label = { Text("All providers") }
+                                )
+                                homeProviders.forEach { (id, name) ->
+                                    FilterChip(
+                                        selected = activeProvider == id,
+                                        onClick = { homeProviderFilter = if (activeProvider == id) null else id },
+                                        label = { Text(name) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    state.sections.filter { activeProvider == null || it.providerId == activeProvider }.forEach { section ->
                         item(key = "header_${section.providerId}_${section.title}") {
                             SectionHeader(section.title, onViewAll = {
                                 vm.navigate(Screen.Collection(section.title, section.items))

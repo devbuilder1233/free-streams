@@ -1,5 +1,7 @@
 package com.vela.stream.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,7 +51,9 @@ import com.vela.stream.provider.cs.RepoManager
 import com.vela.stream.ui.VelaViewModel
 import com.vela.stream.ui.components.SettingGroupTitle
 import com.vela.stream.ui.components.VelaDialog
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
@@ -65,6 +70,23 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
     var repoInput by remember { mutableStateOf("") }
     var catalogQuery by remember { mutableStateOf("") }
     var pendingUninstall by remember { mutableStateOf<InstalledExtension?>(null) }
+    val context = LocalContext.current
+
+    val localInstallLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val res = runCatching {
+                    val bytes = withContext(Dispatchers.IO) {
+                        context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Could not read file")
+                    }
+                    val name = uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: "extension.cs3"
+                    bytes to name
+                }
+                res.onSuccess { (bytes, name) -> vm.installLocalExtension(bytes, name) }
+                    .onFailure { vm.showMessage("Could not read file: ${it.message ?: "unknown error"}") }
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         if (catalog.isEmpty() && !refreshing) vm.refreshCatalog()
@@ -124,6 +146,10 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
                         strokeWidth = 2.dp
                     )
                 }
+                TextButton(onClick = {
+                    runCatching { localInstallLauncher.launch(arrayOf("*/*")) }
+                        .onFailure { vm.showMessage("No file picker available on this device") }
+                }) { Text("Install .cs3") }
                 if (installed.isNotEmpty()) {
                     TextButton(onClick = {
                         scope.launch {
@@ -133,6 +159,12 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
                     }) { Text("Reload") }
                 }
             }
+            Text(
+                "You can also sideload a .cs3 plugin file from device storage. Only install files from sources you trust.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
+            )
         }
         if (installed.isEmpty()) {
             item(key = "installed_empty") {
@@ -149,6 +181,12 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
                 InstalledRow(
                     ext = ext,
                     updateAvailable = update != null,
+                    hasSettings = container.runtime.hasExtensionSettings(ext.id),
+                    onSettings = {
+                        if (!container.runtime.openExtensionSettings(context, ext.id)) {
+                            vm.showMessage("This extension's settings screen is not supported here")
+                        }
+                    },
                     onEnabledChange = { on -> vm.setExtensionEnabled(ext.id, on) },
                     onUpdate = { update?.let { vm.installExtension(it) } },
                     onUninstall = { pendingUninstall = ext }
@@ -336,6 +374,8 @@ fun ProvidersScreen(vm: VelaViewModel, isTv: Boolean) {
 private fun InstalledRow(
     ext: InstalledExtension,
     updateAvailable: Boolean,
+    hasSettings: Boolean,
+    onSettings: () -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     onUpdate: () -> Unit,
     onUninstall: () -> Unit
@@ -383,6 +423,9 @@ private fun InstalledRow(
                     style = MaterialTheme.typography.labelMedium,
                     color = if (ext.enabled) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+            if (hasSettings) {
+                TextButton(onClick = onSettings) { Text("Settings") }
             }
             Spacer(Modifier.weight(1f))
             TextButton(onClick = onUninstall) { Text("Uninstall") }

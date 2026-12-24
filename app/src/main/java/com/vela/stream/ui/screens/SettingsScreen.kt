@@ -1,5 +1,7 @@
 package com.vela.stream.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,6 +57,31 @@ fun SettingsScreen(vm: VelaViewModel, isTv: Boolean) {
 
     fun gatedNavigate(title: String, screen: Screen) {
         vm.requirePin("Parental PIN", "Enter your PIN to open $title") { vm.navigate(screen) }
+    }
+
+    val exportBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            val ok = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(container.library.exportBackup().toByteArray(Charsets.UTF_8))
+                } ?: error("Could not open file")
+            }.isSuccess
+            vm.showMessage(if (ok) "Library backup saved" else "Could not save library backup")
+        }
+    }
+    val importBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val result = runCatching {
+                val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    ?: error("Could not read file")
+                container.library.importBackup(raw)
+            }
+            result.onSuccess { backup ->
+                vm.showMessage("Imported ${backup.watchlist.size} watchlist and ${backup.history.size} history entries")
+            }.onFailure { err ->
+                vm.showMessage("Import failed: ${err.message ?: "not a Free Stream backup"}")
+            }
+        }
     }
 
     Column(
@@ -128,6 +155,34 @@ fun SettingsScreen(vm: VelaViewModel, isTv: Boolean) {
                     selected = settings.subtitleLang == code,
                     onClick = { container.prefs.updateSettings { it.copy(subtitleLang = code) } },
                     label = { Text(name) }
+                )
+            }
+        }
+        Text(
+            "Subtitle size & style",
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 2.dp)
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            listOf(0.8f to "Small", 1f to "Medium", 1.25f to "Large", 1.5f to "Extra large").forEach { (scale, label) ->
+                FilterChip(
+                    selected = settings.subtitleScale == scale,
+                    onClick = { container.prefs.updateSettings { it.copy(subtitleScale = scale) } },
+                    label = { Text(label) }
+                )
+            }
+            listOf(0 to "Outline", 1 to "Box", 2 to "Plain").forEach { (style, label) ->
+                FilterChip(
+                    selected = settings.subtitleStyle == style,
+                    onClick = { container.prefs.updateSettings { it.copy(subtitleStyle = style) } },
+                    label = { Text(label) }
                 )
             }
         }
@@ -221,6 +276,30 @@ fun SettingsScreen(vm: VelaViewModel, isTv: Boolean) {
                 MaintenanceWorker.runNow(context)
                 vm.showMessage("Maintenance started in the background")
             }) { Text("Run maintenance now") }
+        }
+
+        HorizontalDivider(Modifier.padding(top = 8.dp))
+
+        // ---- Library & Backup ----
+        SettingGroupTitle("Library & Backup")
+        Text(
+            "Export your watchlist and watch history to a JSON file, or import one. Importing merges with what is already on this device.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedButton(onClick = {
+                runCatching { exportBackupLauncher.launch("free-stream-library.json") }
+                    .onFailure { vm.showMessage("No file picker available on this device") }
+            }) { Text("Export library") }
+            OutlinedButton(onClick = {
+                runCatching { importBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }
+                    .onFailure { vm.showMessage("No file picker available on this device") }
+            }) { Text("Import library") }
         }
 
         HorizontalDivider(Modifier.padding(top = 8.dp))
