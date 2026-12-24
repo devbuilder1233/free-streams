@@ -9,7 +9,7 @@ import kotlinx.serialization.json.Json
 
 @Serializable
 data class AppSettings(
-    val themeMode: Int = 0, // 0 system, 1 dark, 2 light
+    val themeMode: Int = 1, // 0 system, 1 dark, 2 light (default dark)
     val dynamicColor: Boolean = false,
     val autoPlayNext: Boolean = true,
     val subtitleLang: String = "en",
